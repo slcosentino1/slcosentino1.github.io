@@ -1,27 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UCB Demo</title>
+  <title>Demo UCB</title>
   <meta name="robots" content="noindex">
   <style>body { font: 16px system-ui, sans-serif; color: #17243b; margin: 3rem; }</style>
 </head>
 <body>
-  <p id="status">Opening the live demo…</p>
+  <p id="status">Abriendo la demo…</p>
   <script>
     (async () => {
       const status = document.getElementById("status");
       try {
-        const response = await fetch("../demo-url.txt", { cache: "no-store" });
-        if (!response.ok) throw new Error("Could not read demo-url.txt");
-        const target = (await response.text()).trim().split(/\s+/)[0];
-        if (!/^https?:\/\//i.test(target) || target.includes("PASTE_CURRENT_TUNNEL_URL_HERE")) {
-          throw new Error("The demo tunnel URL has not been configured yet.");
+        const response = await fetch("/ucb/demo-url.txt?v=2", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudo leer el archivo de configuración.");
+        const raw = (await response.text()).replace(/^\uFEFF/, "").trim();
+        const target = raw.split(/[\r\n]/).map(line => line.trim()).find(line => line && !line.startsWith("#"));
+        const url = target?.replace(/^["']|["']$/g, "");
+        if (!url || !/^https?:\/\//i.test(url) || url.includes("PASTE_CURRENT_TUNNEL_URL_HERE")) {
+          throw new Error("La URL del túnel no está configurada correctamente.");
         }
-        window.location.replace(target);
+        window.location.replace(url);
       } catch (error) {
-        status.textContent = error.message + " Please update public/ucb/demo-url.txt.";
+        status.textContent = error.message + " Revisá public/ucb/demo-url.txt y volvé a intentar.";
       }
     })();
   </script>
