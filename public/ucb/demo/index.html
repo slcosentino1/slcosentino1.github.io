@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UCB Demo</title>
+  <meta name="robots" content="noindex">
+  <style>
+    body { font: 16px system-ui, sans-serif; color: #17243b; margin: 3rem; }
+  </style>
+</head>
+<body>
+  <p id="status">Opening the live demo…</p>
+  <script>
+    (async () => {
+      const status = document.getElementById("status");
+      try {
+        const response = await fetch("../demo-url.txt", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not read demo-url.txt");
+        const target = (await response.text()).trim().split(/\\s+/)[0];
+        if (!/^https?:\\/\\//i.test(target) || target.includes("PASTE_CURRENT_TUNNEL_URL_HERE")) {
+          throw new Error("The demo tunnel URL has not been configured yet.");
+        }
+        window.location.replace(target);
+      } catch (error) {
+        status.textContent = error.message + " Please update public/ucb/demo-url.txt.";
+      }
+    })();
+  </script>
+</body>
+</html>
