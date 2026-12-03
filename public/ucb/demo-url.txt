@@ -1,1 +1,1 @@
-https://symptoms-parenting-talented-nano.trycloudflare.com
+http://localhost:3000
